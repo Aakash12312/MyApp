@@ -1,20 +1,12 @@
 /* eslint-disable no-unused-vars */
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const Header = ({ isLoggedIn, userName, handleLogout }) => {
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const navigate = useNavigate();
 
   const toggleDropdown = () => {
     setIsDropdownVisible(!isDropdownVisible);
-  };
-
-  const handleSearch = () => {
-    const username = prompt("Enter username to search");
-    if (username) {
-      navigate(`/user/${username}`);
-    }
   };
 
   const navLinkStyle = {
