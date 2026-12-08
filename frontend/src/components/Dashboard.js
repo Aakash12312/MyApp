@@ -86,18 +86,6 @@ const Dashboard = () => {
     setEditPost(post);
   };
 
-  // Save Post
-  const handleSave = () => {
-    setPosts(posts.map((post) => (post.id === editPost.id ? editPost : post)));
-    setEditPost(null);
-  };
-
-  // Handle Input Change
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setEditPost({ ...editPost, [name]: value });
-  };
-
   // Copy content and open Share Menu
   const handleShareClick = (event, post) => {
     const contentToCopy = `Check out this post: "${post.title}"\n\n${post.content}\n\nCheckout for more content at https://yourblog.com;`
