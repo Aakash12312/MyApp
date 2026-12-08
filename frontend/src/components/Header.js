@@ -42,16 +42,29 @@ const Header = ({ isLoggedIn, userName, handleLogout }) => {
           </Link>
         ) : (
           <>
-            <div
-              style={{ position: "relative" }}
-              onMouseEnter={toggleDropdown}
-              onMouseLeave={toggleDropdown}
-            >
+            <div style={{ position: "relative" }}>
               <Link to="/blog/addBlog" style={navLinkStyle}>
                 Add Blog
               </Link>
+              <button
+                type="button"
+                aria-label="Show blog options"
+                aria-expanded={isDropdownVisible}
+                aria-controls="blog-options"
+                onClick={toggleDropdown}
+                style={{
+                  ...navLinkStyle,
+                  background: "none",
+                  border: 0,
+                  padding: "0.5rem",
+                  fontFamily: "inherit",
+                }}
+              >
+                ▾
+              </button>
               {isDropdownVisible && (
                 <div
+                  id="blog-options"
                   style={{
                     position: "absolute",
                     top: "100%",
@@ -65,10 +78,18 @@ const Header = ({ isLoggedIn, userName, handleLogout }) => {
                     flexDirection: "column",
                   }}
                 >
-                  <Link to="/blog/addBlog" style={{ ...navLinkStyle, padding: "0.5rem" }}>
+                  <Link
+                    to="/blog/addBlog"
+                    style={{ ...navLinkStyle, padding: "0.5rem" }}
+                    onClick={() => setIsDropdownVisible(false)}
+                  >
                     Create Blog
                   </Link>
-                  <Link to="/blog/AI" style={{ ...navLinkStyle, padding: "0.5rem" }}>
+                  <Link
+                    to="/blog/AI"
+                    style={{ ...navLinkStyle, padding: "0.5rem" }}
+                    onClick={() => setIsDropdownVisible(false)}
+                  >
                     Create with AI
                   </Link>
                 </div>

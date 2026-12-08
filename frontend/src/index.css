@@ -8,7 +8,6 @@
 /* App.css */
 
   body { 
-  /* background-color: #f2efef;  */
   margin: 0;
   font-family: 'Arial', sans-serif;
   padding: 0;
@@ -20,17 +19,6 @@
   background-color:#e9f3ff; 
   }
 
- /* .watermark {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1; 
-  background: url('./assets/image3.jpg') no-repeat center/cover;
-  background: size 10%;
-  opacity: 0.1; 
-}  */
 .watermark {
   position: fixed;
   top: 0;
@@ -137,7 +125,6 @@ footer {
   padding: 0.19rem;
 }
 .main-content {
-  /* background: rgba(255, 255, 255, 0.8); Semi-transparent white background */
   color: #333; /* Dark text color */
   text-align: center; /* Center align text */
   padding: 60px 20px; /* Padding around the content */
