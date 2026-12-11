@@ -41,19 +41,21 @@ const CreateAI = () => {
     <div className="create-ai-container">
       <h2>Create Blog with AI</h2>
       <form onSubmit={handleSubmit}>
-        <label>
-          Title:
+        <div className="create-ai-field">
+          <label htmlFor="ai-title">Title:</label>
           <input
+            id="ai-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter blog title"
             required
           />
-        </label>
-        <label>
-          Temperature:
+        </div>
+        <div className="create-ai-field">
+          <label htmlFor="ai-temperature">Temperature:</label>
           <input
+            id="ai-temperature"
             type="number"
             value={temperature}
             min="0.0"
@@ -62,10 +64,11 @@ const CreateAI = () => {
             onChange={(e) => setTemperature(e.target.value)}
             required
           />
-        </label>
-        <label>
-          Language:
+        </div>
+        <div className="create-ai-field">
+          <label htmlFor="ai-language">Language:</label>
           <select
+            id="ai-language"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             required
@@ -76,7 +79,7 @@ const CreateAI = () => {
             <option value="French">French</option>
             <option value="German">German</option>
           </select>
-        </label>
+        </div>
         {errorMessage && <p className="error-message">{errorMessage}</p>}
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Generating..." : "Generate Blog"}

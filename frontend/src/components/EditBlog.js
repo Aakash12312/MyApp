@@ -50,23 +50,21 @@ const EditBlog = () => {
     <div className="edit-blog-container">
       <h1>Edit Blog</h1>
       <form onSubmit={handleUpdate}>
-        <label>
-          Title:
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Content:
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-          />
-        </label>
+        <label htmlFor="edit-blog-title">Title:</label>
+        <input
+          id="edit-blog-title"
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+        <label htmlFor="edit-blog-content">Content:</label>
+        <textarea
+          id="edit-blog-content"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          required
+        />
         <button type="submit">Update Blog</button>
       </form>
     </div>
