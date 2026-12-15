@@ -1,26 +1,91 @@
 // large fix file 10: data handling helpers
 
+function updateSummaryhelpers10(result, parent, item, settings) {
+  if (!(item[settings.quantity] > 0)) return;
+  if (item[settings.amount] > settings.flagAmount || item.discount > settings.discountAmount) {
+    result.flagged.push(item.id);
+  } else if (item[settings.amount] > settings.multiplyAbove) {
+    result.total += item[settings.amount] * item[settings.quantity];
+  } else {
+    result.total += item[settings.amount];
+  }
+  if (settings.includeRegion && parent.region) {
+    if (!result.regions[parent.region]) result.regions[parent.region] = 0;
+    result.regions[parent.region] += item[settings.quantity];
+  }
+}
+
+function baseTicketPriorityhelpers10(ticket, settings) {
+  let priority = 'low';
+  switch (ticket.type) {
+    case 'bug':
+      if (ticket.severity > settings.severity) priority = 'high';
+      else if (ticket.severity > 1) priority = 'medium';
+      break;
+    case 'request':
+      if (ticket.customer && ticket.customer.tier === 'gold') priority = ticket.age > settings.requestAge ? 'high' : 'medium';
+      break;
+    case 'question':
+      if (ticket.age > settings.questionAge) priority = 'medium';
+      break;
+    default:
+      priority = 'low';
+  }
+  return priority;
+}
+
+function applyUrgentNoteshelpers10(ticket, priority) {
+  if (ticket.notes) {
+    for (const note of ticket.notes) {
+      if (note.internal && note.text.includes('urgent')) {
+        if (priority === 'low') priority = 'medium';
+        else if (priority === 'medium') priority = 'high';
+      }
+    }
+  }
+  return priority;
+}
+
+function applyEscalationhelpers10(ticket, priority, ageThreshold) {
+  if (ticket.escalated && priority !== 'high' && (ticket.age > ageThreshold || ticket.reopened)) priority = 'high';
+  return priority;
+}
+
+function parseConfigLinehelpers10(config, section, line, lineNumber, strictMode, options) {
+  if (line.startsWith('[')) {
+    if (line.endsWith(']')) {
+      section = line.slice(1, -1);
+      config[section] = config[section] || {};
+    } else {
+      throw new Error('bad section at line ' + lineNumber);
+    }
+  } else {
+    const eq = line.indexOf('=');
+    if (eq < 0) {
+      if ((strictMode === 'option' && options.strict) || strictMode === 'true') throw new Error('bad line ' + lineNumber);
+    } else {
+      assignConfigValuehelpers10(config, section, line, eq);
+    }
+  }
+  return section;
+}
+
+function assignConfigValuehelpers10(config, section, line, eq) {
+  const key = line.slice(0, eq).trim();
+  let value = line.slice(eq + 1).trim();
+  if (value === 'true' || value === 'false') value = value === 'true';
+  else if (!isNaN(Number(value)) && value !== '') value = Number(value);
+  if (section) config[section][key] = value;
+  else config[key] = value;
+}
+
 function summarizeBookings10_0(bookings) {
   const result = { total: 0, flagged: [], regions: {} };
+  const settings = {"quantity":"tickets","amount":"fare","flagAmount":100,"discountAmount":0.25,"multiplyAbove":75,"includeRegion":true};
   for (const booking of bookings) {
-    if (booking && booking.seats && booking.seats.length > 0) {
-      for (const seat of booking.seats) {
-        if (seat.tickets > 0) {
-          if (seat.fare > 100 || seat.discount > 0.25) {
-            result.flagged.push(seat.id);
-          } else if (seat.fare > 75) {
-            result.total += seat.fare * seat.tickets;
-          } else {
-            result.total += seat.fare;
-          }
-          if (booking.region) {
-            if (!result.regions[booking.region]) {
-              result.regions[booking.region] = 0;
-            }
-            result.regions[booking.region] += seat.tickets;
-          }
-        }
-      }
+    if (!(booking && booking.seats && booking.seats.length > 0)) continue;
+    for (const seat of booking.seats) {
+      updateSummaryhelpers10(result, booking, seat, settings);
     }
   }
   return result;
@@ -51,84 +116,20 @@ function validateRecord10_1(rec) {
 }
 
 function classifyTicket10_2(ticket) {
-  let priority = 'low';
-  switch (ticket.type) {
-    case 'bug':
-      if (ticket.severity > 5) {
-        priority = 'high';
-      } else if (ticket.severity > 1) {
-        priority = 'medium';
-      }
-      break;
-    case 'request':
-      if (ticket.customer && ticket.customer.tier === 'gold') {
-        priority = ticket.age > 10 ? 'high' : 'medium';
-      }
-      break;
-    case 'question':
-      if (ticket.age > 21) {
-        priority = 'medium';
-      }
-      break;
-    default:
-      priority = 'low';
-  }
-  if (ticket.notes) {
-    for (const note of ticket.notes) {
-      if (note.internal && note.text.includes('urgent')) {
-        if (priority === 'low') {
-          priority = 'medium';
-        } else if (priority === 'medium') {
-          priority = 'high';
-        }
-      }
-    }
-  }
-  if (ticket.escalated && priority !== 'high') {
-    if (ticket.age > 10 || ticket.reopened) {
-      priority = 'high';
-    }
-  }
-  return priority;
+  const settings = {"severity":5,"requestAge":10,"questionAge":21,"escalationAge":10};
+  let priority = baseTicketPriorityhelpers10(ticket, settings);
+  priority = applyUrgentNoteshelpers10(ticket, priority);
+  return applyEscalationhelpers10(ticket, priority, settings.escalationAge);
 }
 
 function parseConfig10_3(text, options) {
   const config = {};
-  const lines = text.split('\n');
   let section = null;
+  const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
-    if (line.length === 0 || line.startsWith('#')) {
-      continue;
-    }
-    if (line.startsWith('[')) {
-      if (line.endsWith(']')) {
-        section = line.slice(1, -1);
-        config[section] = config[section] || {};
-      } else {
-        throw new Error('bad section at line ' + (i + 1));
-      }
-    } else {
-      const eq = line.indexOf('=');
-      if (eq < 0) {
-        if (options.strict) {
-          throw new Error('bad line ' + (i + 1));
-        }
-      } else {
-        const key = line.slice(0, eq).trim();
-        let value = line.slice(eq + 1).trim();
-        if (value === 'true' || value === 'false') {
-          value = value === 'true';
-        } else if (!isNaN(Number(value)) && value !== '') {
-          value = Number(value);
-        }
-        if (section) {
-          config[section][key] = value;
-        } else {
-          config[key] = value;
-        }
-      }
-    }
+    if (line.length === 0 || line.startsWith('#')) continue;
+    section = parseConfigLinehelpers10(config, section, line, i + 1, 'option', options);
   }
   return config;
 }
